@@ -3,7 +3,17 @@
 #include <cstdint>
 #include <vector>
 #include <cstdio>
+#ifdef _MSC_VER
 #include <intrin.h>
+#endif
+
+#ifndef MS2K_RETURN_ADDRESS
+#ifdef _MSC_VER
+#define MS2K_RETURN_ADDRESS() _ReturnAddress()
+#else
+#define MS2K_RETURN_ADDRESS() __builtin_return_address(0)
+#endif
+#endif
 
 #include "jitasmjithelpers.h"
 #include "jittypes.h"
@@ -55,7 +65,7 @@ namespace dsp56k
 			{
 				const auto* p = reinterpret_cast<const unsigned char*>(m_funcExecUntilCycles);
 				std::fprintf(stderr, "[TRAMP] execUntilCycles bytes:");
-				for (size_t i = 0; i < 192; ++i)
+				for (size_t i = 0; p != nullptr && i < 192; ++i)
 					std::fprintf(stderr, "%02X", p[i]);
 				std::fprintf(stderr, "\n");
 			}
@@ -81,7 +91,7 @@ namespace dsp56k
 				if (s_p < 10)
 				{
 					++s_p;
-					std::fprintf(stderr, "[TR] execOne(funcRecreate) pc=0x%06X caller=%p\n", _pc, _ReturnAddress());
+					std::fprintf(stderr, "[TR] execOne(funcRecreate) pc=0x%06X caller=%p\n", _pc, MS2K_RETURN_ADDRESS());
 				}
 			}
 #endif

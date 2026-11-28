@@ -2,7 +2,17 @@
 
 #include <atomic>
 #include <cstdio>
+#ifdef _MSC_VER
 #include <intrin.h>
+#endif
+
+#ifndef MS2K_RETURN_ADDRESS
+#ifdef _MSC_VER
+#define MS2K_RETURN_ADDRESS() _ReturnAddress()
+#else
+#define MS2K_RETURN_ADDRESS() __builtin_return_address(0)
+#endif
+#endif
 
 #include "disasm.h"
 #include "dspconfig.h"
@@ -292,7 +302,7 @@ namespace dsp56k
 				{
 					++s_pr;
 					std::fprintf(stderr, "[TR] execOneEnsureRun RECREATE pc=0x%06X chainTable=%p caller=%p\n",
-						_pc, m_jit.debugCurrentChainEntry(_pc), _ReturnAddress());
+						_pc, m_jit.debugCurrentChainEntry(_pc), MS2K_RETURN_ADDRESS());
 				}
 			}
 
